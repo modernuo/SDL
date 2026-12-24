@@ -2074,7 +2074,14 @@ static Uint8 VULKAN_INTERNAL_BindResourceMemory(
         }
 
         // No suitable free regions exist, allocate a new memory region
+
+        /* Defragmentation is off in this fork: nothing is ever marked, so nothing is ever moved.
+         * The copies it adds to a present were followed by driver resets (VK_ERROR_DEVICE_LOST) on NVIDIA
+         * when render targets were recreated at a new window size; without them there were none.
+         * Free regions are still merged and reused, and empty allocations are still freed, so the
+         * cost is unused space in partly filled allocations, not growth over time. */
         if (
+            false &&
             renderer->allocationsToDefragCount == 0 &&
             !renderer->defragInProgress) {
             // Mark currently fragmented allocations for defrag
